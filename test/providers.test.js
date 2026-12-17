@@ -7,8 +7,15 @@ const { createOpenAIProvider } = require('../src/providers/openai');
 
 const MESSAGES = [{ role: 'user', content: 'hola' }];
 
-test('claude is the default provider', () => {
-  const provider = resolveProvider({ ANTHROPIC_API_KEY: 'sk-example123' });
+test('gemini is the default provider', () => {
+  const provider = resolveProvider({ GEMINI_API_KEY: 'example-key-123', ANTHROPIC_API_KEY: 'sk-example123' });
+
+  assert.equal(provider.name, 'gemini');
+  assert.equal(provider.model, 'gemini-3.8-flash');
+});
+
+test('AI_PROVIDER=claude selects Claude', () => {
+  const provider = resolveProvider({ AI_PROVIDER: 'claude', ANTHROPIC_API_KEY: 'sk-example123' });
 
   assert.equal(provider.name, 'claude');
   assert.equal(provider.model, 'claude-haiku-5-5');
@@ -22,20 +29,24 @@ test('AI_PROVIDER=openai selects OpenAI, ignoring case and spaces', () => {
 });
 
 test('AI_MODEL overrides the default model', () => {
-  const provider = resolveProvider({ ANTHROPIC_API_KEY: 'sk-example123', AI_MODEL: 'claude-sonnet-5-5' });
+  const provider = resolveProvider({ AI_PROVIDER: 'claude', ANTHROPIC_API_KEY: 'sk-example123', AI_MODEL: 'claude-sonnet-5-5' });
 
   assert.equal(provider.model, 'claude-sonnet-5-5');
 });
 
 test('an unknown AI_PROVIDER is rejected by name', () => {
   assert.throws(
-    () => resolveProvider({ AI_PROVIDER: 'gemini', ANTHROPIC_API_KEY: 'sk-example123' }),
-    /Unknown AI_PROVIDER "gemini"/
+    () => resolveProvider({ AI_PROVIDER: 'mistral', GEMINI_API_KEY: 'example-key-123' }),
+    /Unknown AI_PROVIDER "mistral"/
   );
 });
 
 test('a missing or blank API key for the selected provider is rejected', () => {
-  assert.throws(() => resolveProvider({}), /ANTHROPIC_API_KEY is required/);
+  assert.throws(() => resolveProvider({}), /GEMINI_API_KEY is required when AI_PROVIDER=gemini/);
+  assert.throws(
+    () => resolveProvider({ GEMINI_API_KEY: ' ', ANTHROPIC_API_KEY: 'sk-example123', OPENAI_API_KEY: 'sk-example123' }),
+    /GEMINI_API_KEY is required/
+  );
   assert.throws(
     () => resolveProvider({ AI_PROVIDER: 'claude', ANTHROPIC_API_KEY: '  ', OPENAI_API_KEY: 'sk-example123' }),
     /ANTHROPIC_API_KEY is required/

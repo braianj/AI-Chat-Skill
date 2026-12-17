@@ -1,12 +1,12 @@
 # Guía Completa de Instalación - AI Chat Skill para Alexa
 
-Guía paso a paso para instalar y configurar desde cero una Alexa Skill de chat conversacional con inteligencia artificial (Claude de Anthropic u OpenAI). Pensada para que cualquier persona pueda seguirla sin conocimiento previo del código.
+Guía paso a paso para instalar y configurar desde cero una Alexa Skill de chat conversacional con inteligencia artificial. Usa Google Gemini por defecto, que tiene capa gratuita, y opcionalmente Claude (Anthropic) u OpenAI, que son pagos. Pensada para que cualquier persona pueda seguirla sin conocimiento previo del código.
 
 ## Arquitectura
 
 ```
 Usuario habla → Alexa → Amazon Cloud → AWS Lambda (src/lambda.handler) →
-  ask-sdk-core (src/skill.js) → Claude u OpenAI →
+  ask-sdk-core (src/skill.js) → Gemini (o Claude / OpenAI) →
   respuesta de vuelta a Alexa → parlante
 ```
 
@@ -23,15 +23,26 @@ No hace falta servidor propio, dominio ni certificado SSL: Alexa invoca la funci
 - Es gratis, solo necesitás aceptar los términos de desarrollador
 - Esta cuenta te da acceso a la Alexa Developer Console donde vas a crear la skill
 
-### 2. API Key del proveedor de IA (uno de los dos)
+### 2. API Key del proveedor de IA
 
-**Claude (Anthropic)**, el proveedor por defecto:
+**Google Gemini**, el proveedor por defecto y el único con capa gratuita:
+
+- Ir a Google AI Studio: https://aistudio.google.com/apikey
+- Iniciar sesión con tu cuenta de Google y hacer click en "Create API key"
+- Copiar la key y guardarla en un lugar seguro
+- No hace falta cargar una tarjeta. El modelo por defecto (`gemini-3.8-flash`) figura como gratuito en la capa gratuita en la página de precios de Google: https://ai.google.dev/gemini-api/docs/pricing
+- La capa gratuita tiene límites de requests por minuto y por día, que se aplican por proyecto. Los valores vigentes se ven en https://aistudio.google.com/rate-limit. Si se supera un límite, la skill responde con su mensaje de error hasta que el límite se renueva
+- **Privacidad**: según los términos de la API de Gemini (https://ai.google.dev/gemini-api/terms), en la capa gratuita Google usa lo que enviás y las respuestas generadas para mejorar sus productos y modelos, y revisores humanos pueden leerlo. Google pide no enviar información sensible, confidencial o personal por la capa gratuita. Con uso pago eso no aplica
+
+Los otros dos proveedores son alternativas opcionales y pagas. Solo necesitás la key del proveedor que elijas.
+
+**Claude (Anthropic)**, opcional:
 
 - Ir a: https://platform.claude.com/settings/keys
 - Crear una API key y guardarla en un lugar seguro
 - Requiere cargar crédito en la cuenta (se paga por uso)
 
-**OpenAI**:
+**OpenAI**, opcional:
 
 - Ir a: https://platform.openai.com/api-keys
 - Crear una API key y guardarla en un lugar seguro
@@ -58,6 +69,7 @@ npm test
 `npm ci` instala:
 
 - `ask-sdk-core` — SDK de Alexa para Node.js
+- `@google/genai` — SDK oficial de Google Gemini
 - `@anthropic-ai/sdk` — SDK oficial de Claude
 - `openai` — SDK oficial de OpenAI
 - `ask-sdk-express-adapter`, `express` y `dotenv` — solo para correr la skill localmente
@@ -130,12 +142,12 @@ En **Configuration → Environment variables → Edit**, agregar:
 
 | Variable | Valor |
 | --- | --- |
-| `AI_PROVIDER` | `claude` u `openai` |
-| `ANTHROPIC_API_KEY` | tu API key de Claude (si usás `claude`) |
-| `OPENAI_API_KEY` | tu API key de OpenAI (si usás `openai`) |
+| `GEMINI_API_KEY` | tu API key de Google AI Studio |
 | `ALEXA_SKILL_ID` | el Skill ID del Paso 2.3 |
 
-Opcionales: `AI_MODEL`, `MAX_HISTORY_TURNS`, `LLM_TIMEOUT_MS` y `SYSTEM_PROMPT` (ver "Personalización"). Solo hace falta la API key del proveedor elegido.
+Para usar otro proveedor en lugar de Gemini, agregar `AI_PROVIDER` con `claude` u `openai` y la key correspondiente (`ANTHROPIC_API_KEY` u `OPENAI_API_KEY`) en lugar de `GEMINI_API_KEY`.
+
+Opcionales: `AI_MODEL`, `MAX_HISTORY_TURNS`, `LLM_TIMEOUT_MS` y `SYSTEM_PROMPT` (ver "Personalización"). Sin `AI_PROVIDER` se usa Gemini.
 
 ### 3.6 Agregar el trigger de Alexa
 
@@ -202,7 +214,7 @@ Sirve para desarrollar sin subir nada a AWS.
 
 ```bash
 cp .env.example .env
-nano .env        # poner AI_PROVIDER y la API key correspondiente
+nano .env        # poner GEMINI_API_KEY (u otro proveedor y su key)
 npm start
 ```
 
@@ -210,7 +222,7 @@ Al arrancar muestra:
 
 ```
 AI Chat Skill listening on port 3000
-Provider: claude (claude-haiku-5-5)
+Provider: gemini (gemini-3.8-flash)
 Alexa signature verification: on
 ```
 
@@ -252,6 +264,7 @@ ai-chat-skill/
 │   ├── voice.js          # Limpia la respuesta del modelo para que se pueda leer en voz alta
 │   └── providers/
 │       ├── index.js      # Elige el proveedor según AI_PROVIDER
+│       ├── gemini.js     # Google Gemini (por defecto)
 │       ├── claude.js     # Claude (Anthropic)
 │       └── openai.js     # OpenAI
 └── test/                 # Tests (npm test)
@@ -271,8 +284,8 @@ ai-chat-skill/
 
 Revisar los logs en CloudWatch (Paso 5.3). Causas habituales:
 
-1. **`ANTHROPIC_API_KEY is required when AI_PROVIDER=claude`** (o el equivalente de OpenAI) — falta la variable de entorno de la API key del proveedor elegido
-2. **`Unknown AI_PROVIDER`** — el valor tiene que ser `claude` u `openai`
+1. **`GEMINI_API_KEY is required when AI_PROVIDER=gemini`** (o el equivalente de Claude u OpenAI) — falta la variable de entorno de la API key del proveedor elegido
+2. **`Unknown AI_PROVIDER`** — el valor tiene que ser `gemini`, `claude` u `openai`
 3. **`CustomSkill ID verification failed!`** — `ALEXA_SKILL_ID` no coincide con el Skill ID de la skill
 4. **`Task timed out after 3.00 seconds`** — falta subir el timeout de la función a 10 segundos (Paso 3.4)
 5. **`Cannot find module`** — el handler no es `src/lambda.handler` o el zip se armó a mano sin `node_modules`
@@ -283,13 +296,15 @@ La skill funcionó pero la llamada al modelo falló. En los logs aparece una lí
 
 1. **`ChatTimeoutError`** — el modelo tardó más que `LLM_TIMEOUT_MS` (6000 ms por defecto). Alexa corta a los 8 segundos aproximadamente, así que no conviene subirlo por encima de 7000. Si pasa seguido, usá un modelo más rápido
 2. **Error 401 o de autenticación** — la API key es inválida o fue revocada
-3. **Error 429** — límite de uso o falta de crédito en la cuenta del proveedor
+3. **Error 429** — límite de uso. En la capa gratuita de Gemini son los límites por minuto o por día (se ven en https://aistudio.google.com/rate-limit); en Claude y OpenAI también puede ser falta de crédito
 4. **Error 404 o de modelo** — el valor de `AI_MODEL` no existe para ese proveedor
 5. **`EmptyReplyError`** — el modelo devolvió una respuesta vacía
+6. **`Gemini blocked the prompt`** o **`Gemini stopped without a usable reply (finishReason: ...)`** — los filtros de seguridad de Gemini bloquearon la pregunta o la respuesta
+7. **`finishReason: MAX_TOKENS`** — el modelo gastó todo el presupuesto de salida sin escribir texto
 
 ### El servidor local no arranca
 
-1. `Cannot start: ANTHROPIC_API_KEY is required when AI_PROVIDER=claude` — falta la API key en el `.env`
+1. `Cannot start: GEMINI_API_KEY is required when AI_PROVIDER=gemini` — falta la API key en el `.env`
 2. Verificar que se hizo `npm ci`
 
 ---
@@ -300,8 +315,8 @@ La skill funcionó pero la llamada al modelo falló. En los logs aparece una lí
 
 En las variables de entorno de la función Lambda (o en el `.env` local):
 
-- `AI_PROVIDER`: `claude` (por defecto) u `openai`
-- `AI_MODEL`: opcional. Por defecto `claude-haiku-5-5` para Claude y `gpt-5.4-mini` para OpenAI, modelos rápidos pensados para responder dentro del límite de tiempo de Alexa. Un modelo más grande responde mejor pero más lento
+- `AI_PROVIDER`: `gemini` (por defecto, con capa gratuita), `claude` u `openai` (pagos)
+- `AI_MODEL`: opcional. Por defecto `gemini-3.8-flash` para Gemini, `claude-haiku-5-5` para Claude y `gpt-5.4-mini` para OpenAI, modelos rápidos pensados para responder dentro del límite de tiempo de Alexa. Un modelo más grande responde mejor pero más lento
 
 ### Cambiar la personalidad del asistente
 

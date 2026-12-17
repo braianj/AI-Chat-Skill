@@ -60,7 +60,7 @@ test('express: only VERIFY_ALEXA_SIGNATURE=false turns verification off', async 
 });
 
 test('express: /health reports provider and model and no configuration values', async () => {
-  const env = { ANTHROPIC_API_KEY: 'sk-example123', OPENAI_API_KEY: 'sk-example456', ALEXA_SKILL_ID: SKILL_ID };
+  const env = { GEMINI_API_KEY: 'example-key-123', ANTHROPIC_API_KEY: 'sk-example123', OPENAI_API_KEY: 'sk-example456', ALEXA_SKILL_ID: SKILL_ID };
   await withServer(env, async (base) => {
     const response = await fetch(`${base}/health`);
     const body = await response.json();
@@ -150,11 +150,12 @@ test('lambda: createHandler fails without ALEXA_SKILL_ID', () => {
 
 test('lambda: the exported handler fails with the missing key name when no API key is set', async () => {
   const saved = { ...process.env };
+  delete process.env.GEMINI_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.OPENAI_API_KEY;
   delete process.env.AI_PROVIDER;
   try {
-    await assert.rejects(lambda.handler(launchRequest(), {}), /ANTHROPIC_API_KEY is required/);
+    await assert.rejects(lambda.handler(launchRequest(), {}), /GEMINI_API_KEY is required/);
   } finally {
     process.env = saved;
   }

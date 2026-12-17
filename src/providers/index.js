@@ -1,7 +1,11 @@
 const { createClaudeProvider } = require('./claude');
+const { createGeminiProvider } = require('./gemini');
 const { createOpenAIProvider } = require('./openai');
 
+const DEFAULT_PROVIDER = 'gemini';
+
 const PROVIDERS = {
+  gemini: { keyVar: 'GEMINI_API_KEY', create: createGeminiProvider },
   claude: { keyVar: 'ANTHROPIC_API_KEY', create: createClaudeProvider },
   openai: { keyVar: 'OPENAI_API_KEY', create: createOpenAIProvider }
 };
@@ -11,7 +15,7 @@ const PROVIDERS = {
  * or its API key is missing, so a misconfigured server fails at startup.
  */
 function resolveProvider(env = process.env) {
-  const name = (env.AI_PROVIDER || 'claude').trim().toLowerCase();
+  const name = (env.AI_PROVIDER || DEFAULT_PROVIDER).trim().toLowerCase();
   const entry = PROVIDERS[name];
 
   if (!entry) {
