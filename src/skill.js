@@ -38,7 +38,7 @@ function isIntent(handlerInput, ...names) {
   );
 }
 
-function createSkillBuilder({ chat, logger = console }) {
+function createSkillBuilder({ chat, logger = console, skillId }) {
   const LaunchRequestHandler = {
     canHandle: (handlerInput) =>
       Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest',
@@ -125,7 +125,7 @@ function createSkillBuilder({ chat, logger = console }) {
     }
   };
 
-  return Alexa.SkillBuilders.custom()
+  const builder = Alexa.SkillBuilders.custom()
     .addRequestHandlers(
       LaunchRequestHandler,
       ChatIntentHandler,
@@ -136,6 +136,11 @@ function createSkillBuilder({ chat, logger = console }) {
     )
     .addRequestInterceptors(RequestLogInterceptor)
     .addErrorHandlers(ErrorHandler);
+
+  if (skillId) builder.withSkillId(skillId);
+  return builder;
 }
 
-module.exports = { createSkillBuilder, SPEECH, CHAT_INTENT, QUERY_SLOT };
+const readSkillId = (env) => (env.ALEXA_SKILL_ID || '').trim();
+
+module.exports = { createSkillBuilder, readSkillId, SPEECH, CHAT_INTENT, QUERY_SLOT };

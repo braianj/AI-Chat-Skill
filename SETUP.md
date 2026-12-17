@@ -144,7 +144,7 @@ Opcionales: `AI_MODEL`, `MAX_HISTORY_TURNS`, `LLM_TIMEOUT_MS` y `SYSTEM_PROMPT` 
 3. Dejar **Skill ID verification** en **Enable** y pegar el Skill ID del Paso 2.3
 4. Click en **"Add"**
 
-Con esto solo tu skill puede invocar la función. `ALEXA_SKILL_ID` repite el mismo chequeo dentro del código.
+Con esto solo tu skill puede invocar la función. `ALEXA_SKILL_ID` repite el mismo chequeo dentro del código y es obligatoria: sin ella la función falla con `ALEXA_SKILL_ID is required`.
 
 ### 3.7 Copiar el ARN
 
@@ -215,7 +215,7 @@ Alexa signature verification: on
 ```
 
 - `GET http://localhost:3000/health` devuelve el proveedor y el modelo en uso
-- `POST http://localhost:3000/alexa` es el endpoint de Alexa. Por defecto verifica la firma y el timestamp de Alexa y rechaza cualquier otro request con un 400. Para mandarle requests armados a mano, poner `VERIFY_ALEXA_SIGNATURE=false` en el `.env` (solo en tu máquina, nunca en un servidor expuesto a internet)
+- `POST http://localhost:3000/alexa` es el endpoint de Alexa. Por defecto verifica la firma y el timestamp de Alexa, rechaza cualquier otro request con un 400 y exige `ALEXA_SKILL_ID` para arrancar. Para mandarle requests armados a mano, poner `VERIFY_ALEXA_SIGNATURE=false` en el `.env` (solo en tu máquina, nunca en un servidor expuesto a internet)
 
 ---
 

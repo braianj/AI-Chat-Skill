@@ -1,20 +1,19 @@
 /**
  * AWS Lambda entry point (handler string: src/lambda.handler).
- * Lambda authenticates the caller through the Alexa Skills Kit trigger, so there is
- * no signature verifier here; ALEXA_SKILL_ID additionally pins the skill allowed in.
+ * There is no signature verifier here: the Alexa Skills Kit trigger authenticates the
+ * caller. Its Skill ID check can be switched off in the console, so ALEXA_SKILL_ID is
+ * required and pins the skill allowed in regardless of how the trigger is configured.
  */
 const { createChat, readChatConfig } = require('./chat');
 const { resolveProvider } = require('./providers');
-const { createSkillBuilder } = require('./skill');
+const { createSkillBuilder, readSkillId } = require('./skill');
 
 function createHandler({ env = process.env, provider = resolveProvider(env), logger = console } = {}) {
+  const skillId = readSkillId(env);
+  if (!skillId) throw new Error('ALEXA_SKILL_ID is required');
+
   const chat = createChat({ provider, ...readChatConfig(env) });
-  const builder = createSkillBuilder({ chat, logger });
-
-  const skillId = (env.ALEXA_SKILL_ID || '').trim();
-  if (skillId) builder.withSkillId(skillId);
-
-  const invoke = builder.lambda();
+  const invoke = createSkillBuilder({ chat, logger, skillId }).lambda();
 
   // The builder returns a callback-style handler, which Node.js 24+ Lambda runtimes reject.
   return (event, context) =>

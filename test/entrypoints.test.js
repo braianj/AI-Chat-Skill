@@ -22,7 +22,7 @@ async function withServer(env, run) {
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   try {
-    await run(`http://127.0.0.1:${server.address().port}`);
+    await run(`http://127.0.0.1:${server.address().port}`, provider);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
@@ -36,7 +36,7 @@ const post = (base, body) =>
   });
 
 test('express: an unsigned request is rejected by default', async () => {
-  await withServer({}, async (base) => {
+  await withServer({ ALEXA_SKILL_ID: SKILL_ID }, async (base) => {
     const response = await post(base, launchRequest());
 
     assert.equal(response.status, 400);
@@ -45,7 +45,7 @@ test('express: an unsigned request is rejected by default', async () => {
 });
 
 test('express: only VERIFY_ALEXA_SIGNATURE=false turns verification off', async () => {
-  await withServer({ VERIFY_ALEXA_SIGNATURE: 'no' }, async (base) => {
+  await withServer({ VERIFY_ALEXA_SIGNATURE: 'no', ALEXA_SKILL_ID: SKILL_ID }, async (base) => {
     const response = await post(base, launchRequest());
     await response.text();
     assert.equal(response.status, 400);
@@ -60,7 +60,7 @@ test('express: only VERIFY_ALEXA_SIGNATURE=false turns verification off', async 
 });
 
 test('express: /health reports provider and model and no configuration values', async () => {
-  const env = { ANTHROPIC_API_KEY: 'sk-example123', OPENAI_API_KEY: 'sk-example456' };
+  const env = { ANTHROPIC_API_KEY: 'sk-example123', OPENAI_API_KEY: 'sk-example456', ALEXA_SKILL_ID: SKILL_ID };
   await withServer(env, async (base) => {
     const response = await fetch(`${base}/health`);
     const body = await response.json();
@@ -79,7 +79,28 @@ test('express: createApp fails when the selected provider has no API key', () =>
   assert.throws(() => createApp({ env: { AI_PROVIDER: 'openai' } }), /OPENAI_API_KEY is required/);
 });
 
-function lambdaHandler(env = {}, reply = 'Respuesta de prueba.') {
+test('express: createApp fails without ALEXA_SKILL_ID while verification is on', () => {
+  const provider = fakeProvider(async () => 'Respuesta de prueba.');
+
+  for (const env of [{}, { ALEXA_SKILL_ID: '  ' }, { VERIFY_ALEXA_SIGNATURE: 'no' }]) {
+    assert.throws(() => createApp({ env, provider, logger: silentLogger }), /ALEXA_SKILL_ID is required/);
+  }
+});
+
+test('express: with ALEXA_SKILL_ID set, another skill id is rejected and the matching one is served', async () => {
+  await withServer({ VERIFY_ALEXA_SIGNATURE: 'false', ALEXA_SKILL_ID: SKILL_ID }, async (base, provider) => {
+    const rejected = await post(base, chatRequest('hola', { applicationId: 'amzn1.ask.skill.other' }));
+    await rejected.text();
+    assert.equal(rejected.status, 500);
+    assert.equal(provider.calls.length, 0);
+
+    const served = await post(base, chatRequest('hola'));
+    assert.equal(served.status, 200);
+    assert.equal(ssml(await served.json()), '<speak>Respuesta de prueba.</speak>');
+  });
+});
+
+function lambdaHandler(env = { ALEXA_SKILL_ID: SKILL_ID }, reply = 'Respuesta de prueba.') {
   const provider = fakeProvider(async () => reply);
   return { provider, handler: lambda.createHandler({ env, provider, logger: silentLogger }) };
 }
@@ -121,12 +142,10 @@ test('lambda: with ALEXA_SKILL_ID set, another skill id is rejected and the matc
   assert.equal(ssml(result), '<speak>Respuesta de prueba.</speak>');
 });
 
-test('lambda: without ALEXA_SKILL_ID any skill id is served', async () => {
-  const { handler } = lambdaHandler({});
-
-  const result = await handler(launchRequest({ applicationId: 'amzn1.ask.skill.other' }), {});
-
-  assert.equal(ssml(result), `<speak>${SPEECH.launch}</speak>`);
+test('lambda: createHandler fails without ALEXA_SKILL_ID', () => {
+  for (const env of [{}, { ALEXA_SKILL_ID: '  ' }]) {
+    assert.throws(() => lambdaHandler(env), /ALEXA_SKILL_ID is required/);
+  }
 });
 
 test('lambda: the exported handler fails with the missing key name when no API key is set', async () => {

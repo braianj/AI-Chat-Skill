@@ -26,7 +26,7 @@ Every response that keeps the session open returns a `Dialog.ElicitSlot` directi
 | `MAX_HISTORY_TURNS` | no | `10` | Conversation turns kept in the session |
 | `LLM_TIMEOUT_MS` | no | `6000` | Model call timeout. Alexa drops the request at about 8 s |
 | `SYSTEM_PROMPT` | no | built-in Spanish voice prompt | Assistant personality |
-| `ALEXA_SKILL_ID` | no (Lambda) | | When set, requests from any other skill ID are rejected |
+| `ALEXA_SKILL_ID` | yes, except with `VERIFY_ALEXA_SIGNATURE=false` | | Requests from any other skill ID are rejected |
 | `PORT` | no (Express) | `3000` | Local server port |
 | `VERIFY_ALEXA_SIGNATURE` | no (Express) | on | Only `false` disables signature and timestamp verification |
 
