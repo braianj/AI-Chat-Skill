@@ -1,23 +1,123 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "chat g p t",
+      "invocationName": "chat inteligente",
       "intents": [
         {
           "name": "CatchAllIntent",
           "slots": [
             {
               "name": "query",
-              "type": "AMAZON.SearchQuery"
+              "type": "AMAZON.SearchQuery",
+              "samples": [
+                "{query}"
+              ]
             }
           ],
           "samples": [
-            "{query}",
             "pregunta {query}",
+            "preguntale {query}",
             "dime {query}",
+            "decime {query}",
+            "contame {query}",
             "quiero saber {query}",
+            "quiero saber sobre {query}",
+            "necesito saber {query}",
+            "me gustaria saber {query}",
             "explica {query}",
-            "responde {query}"
+            "explicame {query}",
+            "responde {query}",
+            "respondeme {query}",
+            "consulta {query}",
+            "busca {query}",
+            "busca informacion sobre {query}",
+            "investiga {query}",
+            "averigua {query}",
+            "me podes decir {query}",
+            "me podrias decir {query}",
+            "podrias decirme {query}",
+            "me podes explicar {query}",
+            "que es {query}",
+            "que son {query}",
+            "que significa {query}",
+            "como funciona {query}",
+            "como se hace {query}",
+            "donde esta {query}",
+            "donde queda {query}",
+            "cuando fue {query}",
+            "cuando es {query}",
+            "quien es {query}",
+            "quien fue {query}",
+            "quienes son {query}",
+            "por que {query}",
+            "para que sirve {query}",
+            "para que es {query}",
+            "cual es {query}",
+            "cual {query}",
+            "cuales son {query}",
+            "cuanto {query}",
+            "cuantos {query}",
+            "cuantas {query}",
+            "cuanto cuesta {query}",
+            "cuanto mide {query}",
+            "cuanto pesa {query}",
+            "cuanto tarda {query}",
+            "cuanto dura {query}",
+            "cuando {query}",
+            "donde {query}",
+            "como {query}",
+            "dame informacion sobre {query}",
+            "dame informacion de {query}",
+            "dame datos sobre {query}",
+            "hablame de {query}",
+            "hablame sobre {query}",
+            "contame sobre {query}",
+            "contame de {query}",
+            "que opinas de {query}",
+            "que opinas sobre {query}",
+            "que pensas de {query}",
+            "que pensas sobre {query}",
+            "sabes {query}",
+            "sabes algo de {query}",
+            "sabes algo sobre {query}",
+            "sabes que es {query}",
+            "conoces {query}",
+            "tenes idea de {query}",
+            "que onda con {query}",
+            "che {query}",
+            "y {query}",
+            "a ver {query}",
+            "dale {query}",
+            "bueno {query}",
+            "ok {query}",
+            "entonces {query}",
+            "ahora {query}",
+            "otra cosa {query}",
+            "tambien {query}",
+            "y tambien {query}",
+            "una pregunta {query}",
+            "tengo una pregunta {query}",
+            "otra pregunta {query}",
+            "y sobre {query}",
+            "quiero preguntar {query}",
+            "te pregunto {query}",
+            "te consulto {query}",
+            "necesito que me digas {query}",
+            "me interesa saber {query}",
+            "me interesa {query}",
+            "estoy buscando {query}",
+            "quiero saber mas sobre {query}",
+            "podes buscar {query}",
+            "como puedo {query}",
+            "que hay de {query}",
+            "que hay sobre {query}",
+            "que onda {query}",
+            "que me podes decir de {query}",
+            "que me podes contar de {query}",
+            "hace cuanto {query}",
+            "desde cuando {query}",
+            "hasta cuando {query}",
+            "en que consiste {query}"
           ]
         },
         {
@@ -35,8 +135,49 @@
         {
           "name": "AMAZON.FallbackIntent",
           "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
         }
-      ]
-    }
+      ],
+      "types": []
+    },
+    "dialog": {
+      "intents": [
+        {
+          "name": "CatchAllIntent",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.query"
+              }
+            }
+          ]
+        }
+      ],
+      "delegationStrategy": "SKILL_RESPONSE"
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Slot.query",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Qué quieres saber?"
+          },
+          {
+            "type": "PlainText",
+            "value": "Pregúntame lo que quieras."
+          }
+        ]
+      }
+    ]
   }
 }
