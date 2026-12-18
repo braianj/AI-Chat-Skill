@@ -30,7 +30,7 @@ No hace falta servidor propio, dominio ni certificado SSL: Alexa invoca la funci
 - Ir a Google AI Studio: https://aistudio.google.com/apikey
 - Iniciar sesión con tu cuenta de Google y hacer click en "Create API key"
 - Copiar la key y guardarla en un lugar seguro
-- No hace falta cargar una tarjeta. El modelo por defecto (`gemini-3.8-flash`) figura como gratuito en la capa gratuita en la página de precios de Google: https://ai.google.dev/gemini-api/docs/pricing
+- No hace falta cargar una tarjeta. El modelo por defecto (`gemini-3.5-flash-lite`) responde con una key de la capa gratuita, sin cuenta de facturación, en alrededor de un segundo. Las condiciones vigentes están en la página de precios de Google: https://ai.google.dev/gemini-api/docs/pricing. Los modelos más grandes, como `gemini-3.8-flash`, tardaron 10 segundos o más en la capa gratuita en las pruebas, por encima del límite de Alexa
 - La capa gratuita tiene límites de requests por minuto y por día, que se aplican por proyecto. Los valores vigentes se ven en https://aistudio.google.com/rate-limit. Si se supera un límite, la skill responde con su mensaje de error hasta que el límite se renueva
 - **Privacidad**: según los términos de la API de Gemini (https://ai.google.dev/gemini-api/terms), en la capa gratuita Google usa lo que enviás y las respuestas generadas para mejorar sus productos y modelos, y revisores humanos pueden leerlo. Google pide no enviar información sensible, confidencial o personal por la capa gratuita. Con uso pago eso no aplica
 
@@ -222,7 +222,7 @@ Al arrancar muestra:
 
 ```
 AI Chat Skill listening on port 3000
-Provider: gemini (gemini-3.8-flash)
+Provider: gemini (gemini-3.5-flash-lite)
 Alexa signature verification: on
 ```
 
@@ -316,7 +316,7 @@ La skill funcionó pero la llamada al modelo falló. En los logs aparece una lí
 En las variables de entorno de la función Lambda (o en el `.env` local):
 
 - `AI_PROVIDER`: `gemini` (por defecto, con capa gratuita), `claude` u `openai` (pagos)
-- `AI_MODEL`: opcional. Por defecto `gemini-3.8-flash` para Gemini, `claude-haiku-5-5` para Claude y `gpt-5.4-mini` para OpenAI, modelos rápidos pensados para responder dentro del límite de tiempo de Alexa. Un modelo más grande responde mejor pero más lento
+- `AI_MODEL`: opcional. Por defecto `gemini-3.5-flash-lite` para Gemini, `claude-haiku-5-5` para Claude y `gpt-5.4-mini` para OpenAI, modelos rápidos pensados para responder dentro del límite de tiempo de Alexa. Un modelo más grande responde mejor pero más lento
 
 ### Cambiar la personalidad del asistente
 

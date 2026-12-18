@@ -11,7 +11,7 @@ test('gemini is the default provider', () => {
   const provider = resolveProvider({ GEMINI_API_KEY: 'example-key-123', ANTHROPIC_API_KEY: 'sk-example123' });
 
   assert.equal(provider.name, 'gemini');
-  assert.equal(provider.model, 'gemini-3.8-flash');
+  assert.equal(provider.model, 'gemini-3.5-flash-lite');
 });
 
 test('AI_PROVIDER=claude selects Claude', () => {

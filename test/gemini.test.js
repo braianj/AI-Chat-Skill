@@ -38,7 +38,7 @@ test('gemini: sends the model, system instruction, mapped roles, thinking and ou
 
   assert.deepEqual(client.calls, [
     {
-      model: 'gemini-3.8-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: [
         { role: 'user', parts: [{ text: 'hola' }] },
         { role: 'model', parts: [{ text: 'Hola, ¿qué tal?' }] },

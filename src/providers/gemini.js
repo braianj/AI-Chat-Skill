@@ -1,4 +1,4 @@
-const DEFAULT_MODEL = 'gemini-3.8-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 // Thinking tokens are billed against maxOutputTokens. A tight cap is what made the
 // original skill return empty text, so the cap leaves room; the system prompt and the

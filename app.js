@@ -1,4 +1,8 @@
-// Vercel entry point: Vercel serves the Express app exported from this path as one function.
-const { createApp } = require('./src/index');
+// Vercel entry point. Vercel only detects an entry file that imports express itself and exports the app.
+const express = require('express');
+const { createApp } = require('./src/http');
 
-module.exports = createApp().app;
+const app = express();
+app.use(createApp().app);
+
+module.exports = app;

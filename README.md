@@ -23,7 +23,7 @@ Every response that keeps the session open returns a `Dialog.ElicitSlot` directi
 | `GEMINI_API_KEY` | when `AI_PROVIDER=gemini` (the default) | | Google AI Studio API key |
 | `ANTHROPIC_API_KEY` | when `AI_PROVIDER=claude` | | Anthropic API key |
 | `OPENAI_API_KEY` | when `AI_PROVIDER=openai` | | OpenAI API key |
-| `AI_MODEL` | no | `gemini-3.8-flash` / `claude-haiku-5-5` / `gpt-5.4-mini` | Model override |
+| `AI_MODEL` | no | `gemini-3.5-flash-lite` / `claude-haiku-5-5` / `gpt-5.4-mini` | Model override |
 | `MAX_HISTORY_TURNS` | no | `10` | Conversation turns kept in the session |
 | `LLM_TIMEOUT_MS` | no | `6000` | Model call timeout. Alexa drops the request at about 8 s |
 | `SYSTEM_PROMPT` | no | built-in Spanish voice prompt | Assistant personality |
@@ -35,7 +35,7 @@ Startup fails with a clear message if the selected provider's key is missing or 
 
 ## Providers
 
-**Gemini (default, free tier).** Create an API key at [Google AI Studio](https://aistudio.google.com/apikey) and set it as `GEMINI_API_KEY`. The default model, `gemini-3.8-flash`, is listed as free of charge on the free tier in Google's [pricing page](https://ai.google.dev/gemini-api/docs/pricing). The free tier is rate limited per project in requests per minute and requests per day; the current numbers are shown in [AI Studio](https://aistudio.google.com/rate-limit). When a limit is hit the call fails and the skill answers with its spoken error message.
+**Gemini (default, free tier).** Create an API key at [Google AI Studio](https://aistudio.google.com/apikey) and set it as `GEMINI_API_KEY`. The default model, `gemini-3.5-flash-lite`, answers on a free-tier key with no billing account and replies in about one second; check Google's [pricing page](https://ai.google.dev/gemini-api/docs/pricing) for the current terms. Larger models such as `gemini-3.8-flash` took 10 seconds or more on the free tier in testing, past Alexa's limit. The free tier is rate limited per project in requests per minute and requests per day; the current numbers are shown in [AI Studio](https://aistudio.google.com/rate-limit). When a limit is hit the call fails and the skill answers with its spoken error message.
 
 On the free tier, Google's [Gemini API terms](https://ai.google.dev/gemini-api/terms) say the content you submit and the generated responses are used to provide, improve and develop Google products and machine learning technologies, that human reviewers may read them, and that you should not submit sensitive, confidential or personal information. Paid usage is not used that way.
 
