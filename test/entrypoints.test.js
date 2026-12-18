@@ -180,11 +180,13 @@ test('interaction model: carrier phrases only, with the dialog model that elicit
     'AMAZON.HelpIntent',
     'AMAZON.StopIntent',
     'AMAZON.CancelIntent',
-    'AMAZON.FallbackIntent',
     'AMAZON.NavigateHomeIntent'
   ]) {
     assert.ok(languageModel.intents.some((intent) => intent.name === name), `${name} is missing`);
   }
+
+  // With AMAZON.FallbackIntent in the model Alexa routed every free-form question to it instead of the chat intent.
+  assert.ok(!languageModel.intents.some((intent) => intent.name === 'AMAZON.FallbackIntent'));
 
   assert.equal(dialog.delegationStrategy, 'SKILL_RESPONSE');
   const dialogSlot = dialog.intents.find((intent) => intent.name === 'CatchAllIntent').slots[0];

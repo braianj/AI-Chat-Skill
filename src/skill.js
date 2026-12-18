@@ -25,9 +25,31 @@ function ask(handlerInput, speech, reprompt = SPEECH.reprompt) {
     .addElicitSlotDirective(QUERY_SLOT, {
       name: CHAT_INTENT,
       confirmationStatus: 'NONE',
-      slots: {}
+      // Alexa ends the session with INVALID_RESPONSE unless every slot of the intent is listed.
+      slots: { [QUERY_SLOT]: { name: QUERY_SLOT, confirmationStatus: 'NONE' } }
     })
     .getResponse();
+}
+
+function goodbye(handlerInput) {
+  return handlerInput.responseBuilder.speak(SPEECH.goodbye).withShouldEndSession(true).getResponse();
+}
+
+const EXIT_PHRASES = new Set([
+  'alto', 'para', 'basta', 'salir', 'sal', 'cancela', 'cancelar', 'termina', 'terminar',
+  'adios', 'chau', 'hasta luego', 'nada', 'nada mas', 'eso es todo', 'ya esta', 'callate'
+]);
+
+// While the query slot is being elicited Alexa delivers "alto" as a question instead of AMAZON.StopIntent.
+function isExitPhrase(query) {
+  const normalized = query
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return EXIT_PHRASES.has(normalized) || EXIT_PHRASES.has(normalized.replace(/^alexa /, ''));
 }
 
 function isIntent(handlerInput, ...names) {
@@ -50,6 +72,7 @@ function createSkillBuilder({ chat, logger = console, skillId }) {
     async handle(handlerInput) {
       const query = (Alexa.getSlotValue(handlerInput.requestEnvelope, QUERY_SLOT) || '').trim();
       if (!query) return ask(handlerInput, SPEECH.emptyQuery);
+      if (isExitPhrase(query)) return goodbye(handlerInput);
 
       const { attributesManager } = handlerInput;
       const sessionAttributes = attributesManager.getSessionAttributes();
@@ -91,8 +114,7 @@ function createSkillBuilder({ chat, logger = console, skillId }) {
         'AMAZON.StopIntent',
         'AMAZON.NavigateHomeIntent'
       ),
-    handle: (handlerInput) =>
-      handlerInput.responseBuilder.speak(SPEECH.goodbye).withShouldEndSession(true).getResponse()
+    handle: goodbye
   };
 
   const FallbackIntentHandler = {
@@ -121,7 +143,9 @@ function createSkillBuilder({ chat, logger = console, skillId }) {
   const RequestLogInterceptor = {
     process(handlerInput) {
       const { request } = handlerInput.requestEnvelope;
-      logger.log(`Request type=${request.type} intent=${request.intent ? request.intent.name : 'N/A'}`);
+      logger.log(
+        `Request type=${request.type} intent=${request.intent ? request.intent.name : 'N/A'} locale=${request.locale || 'N/A'}`
+      );
     }
   };
 

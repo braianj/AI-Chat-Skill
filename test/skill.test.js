@@ -22,7 +22,11 @@ function assertKeepsListening(responseEnvelope) {
   assert.deepEqual(elicitDirective(responseEnvelope), {
     type: 'Dialog.ElicitSlot',
     slotToElicit: 'query',
-    updatedIntent: { name: 'CatchAllIntent', confirmationStatus: 'NONE', slots: {} }
+    updatedIntent: {
+      name: 'CatchAllIntent',
+      confirmationStatus: 'NONE',
+      slots: { query: { name: 'query', confirmationStatus: 'NONE' } }
+    }
   });
   assert.equal(responseEnvelope.response.shouldEndSession, false);
   assert.ok(responseEnvelope.response.reprompt.outputSpeech.ssml);
@@ -173,6 +177,28 @@ for (const [name, speech] of [
     const result = await buildSkill(fakeProvider(async () => 'unused')).invoke(intentRequest(name));
 
     assert.equal(ssml(result), `<speak>${speech}</speak>`);
+    assertKeepsListening(result);
+  });
+}
+
+for (const phrase of ['alto', 'Alto.', 'para', 'Alexa, para', 'adiós', 'nada más', 'eso es todo']) {
+  test(`the exit phrase "${phrase}" captured as a question ends the session without calling the model`, async () => {
+    const provider = fakeProvider(async () => 'unused');
+    const result = await buildSkill(provider).invoke(chatRequest(phrase));
+
+    assert.equal(provider.calls.length, 0);
+    assert.equal(ssml(result), `<speak>${SPEECH.goodbye}</speak>`);
+    assert.equal(result.response.shouldEndSession, true);
+    assert.equal(elicitDirective(result), undefined);
+  });
+}
+
+for (const question of ['para qué sirve el sol', 'qué significa alto en música', 'nada de nada es una canción']) {
+  test(`a question that only contains an exit word ("${question}") still reaches the model`, async () => {
+    const provider = fakeProvider(async () => 'Respuesta.');
+    const result = await buildSkill(provider).invoke(chatRequest(question));
+
+    assert.equal(provider.calls.length, 1);
     assertKeepsListening(result);
   });
 }
