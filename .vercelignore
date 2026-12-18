@@ -1,0 +1,7 @@
+skill/
+*.skill
+dist/
+test/
+scripts/
+.env
+.env.*

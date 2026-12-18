@@ -193,3 +193,24 @@ test('interaction model: carrier phrases only, with the dialog model that elicit
   const prompt = prompts.find((entry) => entry.id === dialogSlot.prompts.elicitation);
   assert.ok(prompt.variations.length > 0);
 });
+
+test('vercel: app.js exports the Express app and fails to load without the provider key', () => {
+  const entry = require.resolve('../app');
+  const saved = { ...process.env };
+  try {
+    delete process.env.AI_PROVIDER;
+    delete process.env.GEMINI_API_KEY;
+    delete require.cache[entry];
+    assert.throws(() => require('../app'), /GEMINI_API_KEY is required/);
+
+    process.env.GEMINI_API_KEY = 'example-key';
+    process.env.ALEXA_SKILL_ID = SKILL_ID;
+    delete require.cache[entry];
+    const app = require('../app');
+    assert.equal(typeof app, 'function');
+    assert.equal(typeof app.handle, 'function');
+  } finally {
+    process.env = saved;
+    delete require.cache[entry];
+  }
+});
